@@ -1,30 +1,30 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="mc-panel">
+<div class="mc-panel p-4">
     <div class="row mb-4 align-items-center">
         <div class="col-md-6">
-            <h2 style="color: #3f3f3f; text-shadow: none;">INVENTORY</h2>
+            <h2 style="font-weight: 700; color: var(--text-color); margin-bottom: 0; border-bottom: none; padding-bottom: 0;">Product Inventory</h2>
         </div>
         <div class="col-md-6 text-end">
-            <a href="{% url 'manage_inventory' %}" class="mc-button" style="width: auto;">+ CRAFT ITEM</a>
+            <a href="{% url 'manage_inventory' %}" class="btn btn-primary" style="border-radius: 8px; font-weight: 600;">+ Register Product</a>
         </div>
     </div>
 
     <!-- Search Bar -->
     <div class="mb-4">
-        <input type="text" id="searchInput" class="mc-input" placeholder="Search Chest...">
+        <input type="text" id="searchInput" class="mc-input" placeholder="Search products..." style="margin-bottom: 0;">
     </div>
 
     <div class="table-responsive">
-        <table class="mc-table" id="inventoryTable">
+        <table class="mc-table align-middle" id="inventoryTable">
             <thead>
                 <tr>
-                    <th>ICON</th>
-                    <th>ITEM NAME</th>
-                    <th>COUNT</th>
-                    <th>LIMIT</th>
-                    <th class="text-end">ACTIONS</th>
+                    <th style="width: 80px;">Image</th>
+                    <th>Product Name</th>
+                    <th>Stock Status</th>
+                    <th>Threshold Limit</th>
+                    <th class="text-end" style="width: 200px;">Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,36 +33,46 @@
                     <td>
                         {% if product.reference_image %}
                         <img src="{{ product.reference_image.url }}" alt="{{ product.name }}"
-                            style="height: 50px; width: 50px; border: 2px solid #000; image-rendering: pixelated;">
+                            style="height: 48px; width: 48px; border: 1px solid var(--border-color); border-radius: 8px; object-fit: cover;">
                         {% else %}
-                        <span>NONE</span>
+                        <span class="text-muted small">No Image</span>
                         {% endif %}
                     </td>
-                    <td class="fw-bold">{{ product.name }}</td>
                     <td>
-                        {% if product.backroom_stock <= product.shelf_threshold %} <span
-                            style="color: #ff5555; font-weight: bold;">LOW ({{ product.backroom_stock }})</span>
-                            {% else %}
-                            <span style="color: #55ff55; font-weight: bold;">OK ({{ product.backroom_stock }})</span>
-                            {% endif %}
+                        <a href="{% url 'product_detail' product.pk %}" class="fw-semibold text-dark text-decoration-none hover-primary">{{ product.name }}</a>
+                    </td>
+                    <td>
+                        {% if product.backroom_stock <= product.shelf_threshold %}
+                        <span class="stock-low">⚠️ Low ({{ product.backroom_stock }})</span>
+                        {% else %}
+                        <span class="stock-good">✅ OK ({{ product.backroom_stock }})</span>
+                        {% endif %}
                     </td>
                     <td>{{ product.shelf_threshold }}</td>
                     <td class="text-end">
-                        <a href="{% url 'product_edit' product.pk %}" class="mc-button"
-                            style="padding: 5px 10px; font-size: 0.8rem; width: auto;">EDIT</a>
-                        <a href="{% url 'product_delete' product.pk %}" class="mc-button-red"
-                            style="padding: 5px 10px; font-size: 0.8rem;">DEL</a>
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-outline-secondary px-3" style="font-size: 0.8rem; border-radius: 6px;">View</a>
+                            <a href="{% url 'product_edit' product.pk %}" class="btn btn-sm btn-outline-primary px-3" style="font-size: 0.8rem; border-radius: 6px;">Edit</a>
+                            <a href="{% url 'product_delete' product.pk %}" class="btn btn-sm btn-outline-danger px-3" style="font-size: 0.8rem; border-radius: 6px;">Delete</a>
+                        </div>
                     </td>
                 </tr>
                 {% empty %}
                 <tr>
-                    <td colspan="5" class="text-center py-4">CHEST IS EMPTY</td>
+                    <td colspan="5" class="text-center py-5 text-muted">No products found in the catalog.</td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
 </div>
+
+<style>
+    .hover-primary:hover {
+        color: var(--primary-color) !important;
+        text-decoration: underline !important;
+    }
+</style>
 
 <script>
     // Simple Client-side Search
@@ -71,6 +81,8 @@
         let rows = document.querySelectorAll('#inventoryTable tbody tr');
 
         rows.forEach(row => {
+            // Skip the empty state row
+            if (row.cells.length === 1) return;
             let text = row.innerText.toLowerCase();
             row.style.display = text.includes(filter) ? '' : 'none';
         });

@@ -6,11 +6,15 @@ from django.views.generic import ListView, UpdateView, DeleteView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from .models import Product
-from .ai_utils import detect_objects, get_image_embedding, cosine_similarity
-import pickle
+from .ai_utils import detect_objects, get_image_embedding
+from pgvector.django import CosineDistance
 import numpy as np
-from PIL import ImageDraw
+from PIL import ImageDraw, Image
 import os
+import uuid
+
+# Similarity score threshold for a product to be considered matched (1 - CosineDistance)
+MATCH_THRESHOLD = 0.5
 
 @login_required
 def dashboard(request):
@@ -25,14 +29,26 @@ def manage_inventory(request):
         image = request.FILES.get('image')
         
         if name and image:
-            Product.objects.create(
-                name=name,
-                shelf_threshold=threshold,
-                backroom_stock=stock,
-                reference_image=image
-            )
-            messages.success(request, f"Product '{name}' added successfully with AI reference.")
-            return redirect('manage_inventory')
+            try:
+                # Validate and parse input parameters defensively
+                threshold_val = int(threshold) if threshold else 5
+                stock_val = int(stock) if stock else 10
+                
+                if threshold_val < 0 or stock_val < 0:
+                    raise ValueError("Threshold and stock must be non-negative integers.")
+                
+                Product.objects.create(
+                    name=name,
+                    shelf_threshold=threshold_val,
+                    backroom_stock=stock_val,
+                    reference_image=image
+                )
+                messages.success(request, f"Product '{name}' added successfully with AI reference.")
+                return redirect('manage_inventory')
+            except ValueError as ve:
+                messages.error(request, f"Validation Error: {ve}")
+            except Exception as e:
+                messages.error(request, f"Error creating product: {e}")
             
     products = Product.objects.all()
     return render(request, 'manage_inventory.html', {'products': products})
@@ -45,6 +61,7 @@ def scan_shelf(request):
             messages.error(request, "Please capture or upload an image.")
             return redirect('scan_shelf')
 
+        full_path = None
         try:
             # Save temp file for processing
             from django.core.files.storage import default_storage
@@ -58,11 +75,13 @@ def scan_shelf(request):
                 messages.error(request, "Uploaded image is empty.")
                 return redirect('scan_shelf')
 
-            path = default_storage.save('tmp/audit.jpg', ContentFile(file_content))
+            # Generate unique name for temp upload to prevent file collisions
+            scan_uuid = uuid.uuid4().hex
+            path = default_storage.save(f'tmp/audit_{scan_uuid}.jpg', ContentFile(file_content))
             full_path = default_storage.path(path)
 
             # Verify it's a valid image before proceeding
-            from PIL import Image, UnidentifiedImageError
+            from PIL import UnidentifiedImageError
             try:
                 with Image.open(full_path) as test_img:
                     test_img.verify()
@@ -76,33 +95,33 @@ def scan_shelf(request):
             # 1. Detection
             detections = detect_objects(full_path)
             
-            # 2. Recognition & Visualizing
-            all_products = Product.objects.all()
-            product_embeddings = {p.id: p.get_embedding() for p in all_products if p.feature_vector}
-
             results = []
             detected_map = {}
             
             img_pil = Image.open(full_path)
             draw = ImageDraw.Draw(img_pil)
 
+            # 2. Recognition & Visualizing
             for det in detections:
                 crop_emb = get_image_embedding(det['crop'])
                 
-                best_score = -1
+                # Query nearest neighbor using CosineDistance directly via PGVector
+                match = Product.objects.annotate(
+                    distance=CosineDistance('feature_vector', crop_emb)
+                ).filter(distance__isnull=False).order_by('distance').first()
+                
+                best_score = 0.0
                 best_product = None
                 
-                for pid, p_emb in product_embeddings.items():
-                    if p_emb is not None:
-                        score = cosine_similarity(crop_emb, p_emb)
-                        if score > best_score:
-                            best_score = score
-                            best_product = all_products.get(id=pid)
+                if match is not None:
+                    # Similarity = 1 - CosineDistance
+                    best_score = 1.0 - float(match.distance)
+                    best_product = match
                 
-                print(f"Detection: Best Score: {best_score}, Match: {best_product.name if best_product else 'None'}")
+                print(f"Detection: Best Score: {best_score:.2f}, Match: {best_product.name if best_product else 'None'}")
                 
                 match_name = "Unknown"
-                if best_score > 0.6 and best_product:
+                if best_score > MATCH_THRESHOLD and best_product:
                      match_name = best_product.name
                      if best_product.id not in detected_map:
                          detected_map[best_product.id] = {'product': best_product, 'count': 0}
@@ -111,18 +130,25 @@ def scan_shelf(request):
                 results.append({
                     'box': det['box'],
                     'match': match_name,
-                    'score': float(best_score)
+                    'score': best_score
                 })
 
                 draw.rectangle(det['box'], outline="red", width=3)
                 draw.text((det['box'][0], det['box'][1]), f"{match_name} ({best_score:.2f})", fill="red")
 
-            result_path = 'media/tmp/annotated_audit.jpg'
+            # Clean up the raw uploaded temp image immediately to prevent disk leak
+            if os.path.exists(full_path):
+                os.remove(full_path)
+                full_path = None
+
+            # Save annotated image with unique filename to prevent race conditions
+            result_relative_path = f'tmp/annotated_{scan_uuid}.jpg'
+            result_path = default_storage.path(result_relative_path)
             os.makedirs(os.path.dirname(result_path), exist_ok=True)
             img_pil.save(result_path)
             
             context = {
-                'image_url': '/media/tmp/annotated_audit.jpg',
+                'image_url': default_storage.url(result_relative_path),
                 'detected_products': detected_map.values(),
                 'raw_results': results
             }
@@ -130,6 +156,9 @@ def scan_shelf(request):
             
         except Exception as e:
             print(f"Error in scan_shelf: {e}")
+            # Ensure raw temp file is cleaned up on exception
+            if full_path and os.path.exists(full_path):
+                os.remove(full_path)
             messages.error(request, "An error occurred during scanning. Please try again.")
             return redirect('scan_shelf')
 

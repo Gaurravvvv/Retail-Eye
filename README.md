@@ -1,199 +1,120 @@
-# 🛒 Retail Audit - AI-Powered Inventory Management
+# 🛒 Retail-Eye: AI-Powered Shelf Auditing & Inventory Management
 
-An intelligent retail shelf auditing system that uses **YOLOv8** for object detection and **ResNet50** for visual product recognition. Built with Django, PostgreSQL + PGVector, and Docker.
-
----
-
-## ✨ Features
-
-- **📷 AI Shelf Scanning** - Capture shelf images to automatically detect and identify products
-- **🎯 Visual Product Recognition** - Match detected products using deep learning embeddings
-- **📊 Inventory Management** - Full CRUD operations for product catalog
-- **⚠️ Low Stock Alerts** - Automated threshold monitoring and restock recommendations
-- **🔐 User Authentication** - Secure login system
-- **🐳 Docker Ready** - One-command deployment with Docker Compose
+Retail-Eye is an intelligent B2B SaaS shelf auditing system designed for real-time inventory management. It uses **YOLOv8** for class-agnostic object detection, **ResNet50** for visual feature embedding extraction, and **PostgreSQL (PGVector)** for native, high-performance similarity search.
 
 ---
 
-## 🛠️ Tech Stack
-
-| Component | Technology |
-|-----------|------------|
-| Backend | Django 4.2+ |
-| Database | PostgreSQL 16 with PGVector |
-| Object Detection | YOLOv8 (Ultralytics) |
-| Feature Extraction | ResNet50 (PyTorch) |
-| Containerization | Docker & Docker Compose |
+## 🎨 Professional B2B SaaS Visuals
+The interface has been completely redesigned with a modern, high-end enterprise B2B SaaS aesthetic:
+* **Color Palette**: Light slate background (`#f8fafc`), clean white container cards (`#ffffff`), and primary indigo accents (`#4f46e5`).
+* **Typography**: Clean, professional **Inter** sans-serif font family.
+* **Modern Components**: 
+  * Interactive, dashed file drag-and-drop/upload cards.
+  * Real-time CSS spinner loading animations (`spinner-border`) for active AI audits.
+  * Soft-badge status indicators (`Low Stock`, `Good`) with customized alert colors.
+  * Structured, hover-active tables for read-only and database views.
 
 ---
 
-## 📂 Project Structure
+## 🛠️ Technology Stack
 
-```
-Inventory/
-├── docker-compose.yaml          # Multi-container orchestration
-├── retail_audit_django/
-│   ├── Dockerfile               # Django app container
-│   ├── manage.py
-│   ├── requirements.txt
-│   ├── yolov8n.pt               # YOLOv8 nano model
-│   ├── audit_app/
-│   │   ├── models.py            # Product model with embeddings
-│   │   ├── views.py             # CRUD & scanning views
-│   │   ├── ai_utils.py          # YOLOv8 & ResNet50 utilities
-│   │   ├── urls.py
-│   │   └── templates/           # HTML templates
-│   ├── retail_audit/
-│   │   ├── settings.py
-│   │   ├── urls.py
-│   │   └── wsgi.py
-│   └── media/                   # Uploaded images
-└── venv/                        # Python virtual environment
+* **Backend Framework**: Django 4.2+ (Python 3.13+)
+* **Database**: PostgreSQL 16 with **PGVector** extension (runs in Docker)
+* **Object Detection**: YOLOv8 Nano (Ultralytics)
+* **Feature Extraction**: ResNet50 (PyTorch, 2048-dimensional embeddings)
+* **Design & Styling**: Bootstrap 5.3 + Custom Vanilla CSS Variables
+
+---
+
+## 🧬 AI Scanning & Auditing Pipeline
+
+```mermaid
+graph TD
+    A[Shelf Image Capture] --> B[YOLOv8 Candidate Detection]
+    B --> C[Crop Detected Bounding Boxes]
+    C --> D[ResNet50 Feature Extractor]
+    D --> E[2048-Dimensional Floating Embedding]
+    E --> F[PGVector DB Cosine Distance Comparison]
+    F --> G[Nearest Neighbor Candidate Match]
+    G --> H[Render Annotated Image & Inventory Counts]
 ```
 
----
+### 1. Object Detection (YOLOv8)
+* YOLOv8 analyzes the shelf or reference image to locate candidates. It is configured to detect all object categories, enabling multi-product inventories (wrappers, cans, boxes, fruits, bags) to be audited without arbitrary class limitations.
+* Bounding boxes are cast to integer pixel coordinates to ensure high-fidelity crops.
 
-## 🚀 Quick Start
+### 2. Deep-Learning Embeddings (ResNet50)
+* Each candidate crop is normalized (mean/standard deviation) and fed into a PyTorch-loaded ResNet50 model.
+* The classification layer is removed, yielding a spatial **2048-dimensional floating-point feature vector** representing textures, colors, shapes, and logos.
 
-### Prerequisites
-
-- Docker & Docker Compose
-- Git
-
-### Installation
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd Inventory
-   ```
-
-2. **Start the application**
-   ```bash
-   docker-compose up --build
-   ```
-
-3. **Run migrations** (first time only)
-   ```bash
-   docker exec -it retail_django_app python manage.py migrate
-   ```
-
-4. **Create a superuser**
-   ```bash
-   docker exec -it retail_django_app python manage.py createsuperuser
-   ```
-
-5. **Access the application**
-   - Web App: http://localhost:8000
-   - Admin Panel: http://localhost:8000/admin
+### 3. Native Similarity Search (PGVector)
+* Product vectors are stored directly inside PostgreSQL using the `pgvector.django.VectorField`.
+* Similarity queries are performed directly in the database using PostgreSQL-native **Cosine Distance** annotations (`CosineDistance`), avoiding slow, memory-intensive in-memory Python looping or pickling.
+* Matching items must exceed a `MATCH_THRESHOLD` score of **`0.5`** to be identified, handling lighting shifts, shadows, and minor camera tilts. Detections below this threshold are labeled as `Unknown`.
 
 ---
 
-## 📖 How It Works
+## 🚀 Getting Started (Windows Quick-Start)
 
-### 1️⃣ Product Registration
-When adding a product with a reference image:
-- **YOLOv8** detects objects in the reference image
-- **ResNet50** generates a 2048-dimensional feature vector
-- The embedding is stored for future matching
+The application runs in a hybrid configuration: **PostgreSQL/PGVector database runs in Docker**, while the **Django web server runs locally on your host environment**. Only requirements list dependencies are installed. Large weights and media files are excluded from Git tracking.
 
-### 2️⃣ Shelf Scanning
-When scanning a shelf image:
-1. **Detection**: YOLOv8 identifies all objects in the image
-2. **Recognition**: Each detection gets a ResNet50 embedding
-3. **Matching**: Cosine similarity compares against registered products
-4. **Visualization**: Annotated image with bounding boxes and labels
+### 1. Prerequisites
+* [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed and running.
+* [Python 3.13](https://www.python.org/downloads/) installed on your machine.
 
-### 3️⃣ Inventory Alerts
-- Products below shelf threshold trigger **restock alerts**
-- System checks backroom stock for fulfillment options
-
----
-
-## 📡 API Endpoints
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/` | GET | Dashboard |
-| `/scan/` | GET/POST | Shelf scanning interface |
-| `/manage/` | GET/POST | Add products |
-| `/products/` | GET | Product list |
-| `/products/<id>/` | GET | Product details |
-| `/products/<id>/update/` | GET/POST | Update product |
-| `/products/<id>/delete/` | POST | Delete product |
-| `/inventory/` | GET | Stock overview |
-| `/login/` | GET/POST | User login |
+### 2. Initial Setup & Launch
+A root `run.bat` helper script is provided to manage the environment:
+1. Double-click **`run.bat`** (or execute `.\run.bat` in your terminal).
+2. Choose **`[1] Start Application`**. The script will automatically:
+   * Spin up the PGVector database container.
+   * Build the local Python virtual environment (`venv`) and install requirements.
+   * Run database migrations and apply schema updates.
+   * Start the Django web server locally in a new console window.
+   * Launch your default web browser to http://localhost:8000.
 
 ---
 
-## ⚙️ Configuration
+## 🕹️ Control Menu (`run.bat` Options)
 
-### Environment Variables
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DB_HOST` | `db` | PostgreSQL host |
-| `DB_NAME` | `retail_db` | Database name |
-| `DB_USER` | `user` | Database user |
-| `DB_PASSWORD` | `password` | Database password |
-| `DJANGO_ALLOWED_HOSTS` | `localhost,127.0.0.1` | Allowed hosts |
+| Option | Command Action |
+|--------|----------------|
+| **`[1]`** | Starts PGVector Docker container, applies migrations, launches the local Django server, and opens http://localhost:8000. |
+| **`[2]`** | Shuts down and cleans up the Docker database container. |
+| **`[3]`** | Manually runs `makemigrations` and `migrate` inside the local environment. |
+| **`[4]`** | Executes the automated test suite. |
+| **`[5]`** | Prompts to create a local Django superuser. |
+| **`[6]`** | Streams active Docker database logs. |
+| **`[7]`** | Exits the batch helper. |
 
 ---
 
-## 🧪 Development
+## 🧪 Testing
+An automated test suite of **10 unit and mock integration tests** is included to verify code changes.
 
-### Local Setup (without Docker)
-
+To run the tests, select **`[4]`** in `run.bat` or run:
 ```bash
-# Create virtual environment
-python -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
-
-# Install dependencies
 cd retail_audit_django
-pip install -r requirements.txt
-
-# Run migrations
-python manage.py migrate
-
-# Start server
-python manage.py runserver
+venv\Scripts\python.exe manage.py test audit_app
 ```
 
----
-
-## 📋 Requirements
-
-```
-django>=4.2
-ultralytics
-torch
-torchvision
-numpy
-pillow
-opencv-python-headless
-psycopg2-binary
-pgvector
-```
+The test scenarios include:
+1. `test_cosine_similarity_correctness`: Correct output values for cosine calculations.
+2. `test_cosine_similarity_zero_vector`: Graceful handling of empty/zero vectors.
+3. `test_resnet_embedding_shape`: Verifies ResNet outputs a flat array of shape (2048,).
+4. `test_yolo_detection_handling`: Correct YOLO box and crop dictionary extraction.
+5. `test_product_save_generates_embedding`: Model save hook successfully writes vectors as arrays.
+6. `test_product_save_silent_fail_on_corrupt_image`: Save hook handles corrupt image errors gracefully.
+7. `test_scan_shelf_success`: View successfully runs object recognition and database matches items using PGVector.
+8. `test_scan_shelf_invalid_image`: Non-image file uploads trigger proper error redirects.
+9. `test_dashboard_login_required`: Security login enforcement checks.
+10. `test_manage_inventory_post_invalid_stock`: Text/negative input fields for threshold/stock are validated without 500 crashes.
 
 ---
 
-## 🤝 Contributing
+## 🔒 Git Hygiene & Exclusions
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
----
-
-## 📄 License
-
-This project is open source and available under the [MIT License](LICENSE).
-
----
-
-## 🙋 Support
-
-For issues or questions, please open an issue in the repository.
+To keep the repository light and prevent committing large binary files or secrets, the following elements are excluded in [.gitignore](file:///.gitignore):
+* **AI Model Weights**: `yolov8n.pt` (6.2MB) and all `*.pt` files.
+* **Environment Variables**: `.env` and all `*.env` secrets files (managed via [.env.example](file:///retail_audit_django/.env.example)).
+* **Local Run Cache**: Python `__pycache__/`, `*.pyc`, `venv/` virtual env folders.
+* **Uploaded Images & Scans**: `retail_audit_django/media/` and `media/` directories, preventing user upload data from bloating git history.

@@ -1,45 +1,38 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6">
-        <div class="card">
-            <div class="card-header bg-primary text-white">
-                <h3 class="mb-0">Edit Product: {{ product.name }}</h3>
+<div class="mc-form-container">
+    <div class="mc-form-panel p-4">
+        <h2 style="font-weight: 700; color: var(--text-color); margin-bottom: 24px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Edit Product: {{ product.name }}</h2>
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="mb-3">
+                <label class="mc-label">Product Name</label>
+                <input type="text" name="name" value="{{ product.name }}" class="mc-input" required>
             </div>
-            <div class="card-body">
-                <form method="post">
-                    {% csrf_token %}
 
-                    <div class="mb-3">
-                        <label class="form-label">Product Name</label>
-                        <input type="text" name="name" value="{{ product.name }}" class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Shelf Threshold</label>
-                        <input type="number" name="shelf_threshold" value="{{ product.shelf_threshold }}"
-                            class="form-control" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label">Backroom Stock</label>
-                        <input type="number" name="backroom_stock" value="{{ product.backroom_stock }}"
-                            class="form-control" required>
-                    </div>
-
-                    <div class="alert alert-warning">
-                        <strong>Note:</strong> Reference Image cannot be changed here to preserve AI consistency. Delete
-                        and re-create if image update is needed.
-                    </div>
-
-                    <div class="d-flex justify-content-between">
-                        <a href="{% url 'product_list' %}" class="btn btn-secondary">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Save Changes</button>
-                    </div>
-                </form>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="mc-label">Shelf Threshold</label>
+                    <input type="number" name="shelf_threshold" value="{{ product.shelf_threshold }}" class="mc-input" required>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="mc-label">Backroom Stock</label>
+                    <input type="number" name="backroom_stock" value="{{ product.backroom_stock }}" class="mc-input" required>
+                </div>
             </div>
-        </div>
+
+            <div class="alert alert-warning mb-4">
+                <strong>Note:</strong> Reference Image cannot be changed here to preserve AI consistency. Delete
+                and re-create if image update is needed.
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <a href="{% url 'product_list' %}" class="btn btn-secondary flex-fill py-2">Cancel</a>
+                <button type="submit" class="btn btn-primary flex-fill py-2" style="font-weight: 600;">Save Changes</button>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

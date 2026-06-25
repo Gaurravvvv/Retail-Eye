@@ -1,33 +1,46 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="row justify-content-center align-items-center" style="min-height: 60vh;">
+<div class="row justify-content-center align-items-center" style="min-height: 65vh;">
+    <div class="col-md-9">
+        <div class="mc-panel p-5">
+            <div class="text-center mb-5">
+                <h1 style="font-weight: 700; color: var(--text-color); margin-bottom: 8px;">Audit Workspace</h1>
+                <p class="text-muted">Select an operation below to manage inventory or execute scans.</p>
+            </div>
 
-    <div class="col-md-8 text-center">
-        <div class="mc-panel">
-            <h1 class="mb-4" style="color: #3f3f3f; text-shadow: none;">MAIN MENU</h1>
+            <div class="row g-4">
+                <!-- Scan Shelf Card -->
+                <div class="col-md-6">
+                    <a href="{% url 'scan_shelf' %}" class="card h-100 text-decoration-none border-0 shadow-sm p-4 text-center d-flex flex-column justify-content-center align-items-center" style="transition: all 0.3s ease; border-radius: 12px; background-color: #fcfdfe; border: 1px solid var(--border-color) !important;">
+                        <div class="p-3 bg-primary-subtle text-primary rounded-circle mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; background-color: #e0e7ff;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-camera"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path><circle cx="12" cy="13" r="4"></circle></svg>
+                        </div>
+                        <h3 class="h4 text-dark mb-2" style="font-weight: 600;">Scan Shelf</h3>
+                        <p class="text-muted small mb-0">Upload shelf captures to identify products and calculate stock levels with AI.</p>
+                    </a>
+                </div>
 
-            <div class="d-grid gap-4">
-                <!-- Scan Button -->
-                <a href="{% url 'scan_shelf' %}" class="text-decoration-none">
-                    <div class="mc-button" style="padding: 30px;">
-                        <div style="font-size: 3rem;">📷</div>
-                        <h2>SCAN SHELF</h2>
-                        <span style="font-size: 0.9rem; color: #ddd;">Analyze Items</span>
-                    </div>
-                </a>
-
-                <!-- Manage Button -->
-                <a href="{% url 'product_list' %}" class="text-decoration-none">
-                    <div class="mc-button" style="padding: 30px;">
-                        <div style="font-size: 3rem;">📦</div>
-                        <h2>INVENTORY</h2>
-                        <span style="font-size: 0.9rem; color: #ddd;">Edit Database</span>
-                    </div>
-                </a>
+                <!-- Manage Catalog Card -->
+                <div class="col-md-6">
+                    <a href="{% url 'product_list' %}" class="card h-100 text-decoration-none border-0 shadow-sm p-4 text-center d-flex flex-column justify-content-center align-items-center" style="transition: all 0.3s ease; border-radius: 12px; background-color: #fcfdfe; border: 1px solid var(--border-color) !important;">
+                        <div class="p-3 bg-success-subtle text-success rounded-circle mb-3 d-flex align-items-center justify-content-center" style="width: 70px; height: 70px; background-color: #dcfce7;">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-archive"><polyline points="21 8 21 21 3 21 3 8"></polyline><rect x="1" y="3" width="22" height="5"></rect><line x1="10" y1="12" x2="14" y2="12"></line></svg>
+                        </div>
+                        <h3 class="h4 text-dark mb-2" style="font-weight: 600;">Manage Catalog</h3>
+                        <p class="text-muted small mb-0">View product catalog, register new items, configure alert thresholds, and adjust inventory.</p>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
-
 </div>
+
+<style>
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+        border-color: var(--primary-color) !important;
+    }
+</style>
 {% endblock %}

@@ -3,6 +3,28 @@
 # Exit immediately if a command exits with a non-zero status.
 set -e
 
+echo "--> Waiting for database connection..."
+python -c "
+import socket
+import time
+import os
+
+host = os.environ.get('DB_HOST', 'db')
+port = int(os.environ.get('DB_PORT', 5432))
+
+while True:
+    try:
+        s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        s.settimeout(1)
+        s.connect((host, port))
+        s.close()
+        print(f'Database {host}:{port} is reachable.')
+        break
+    except socket.error:
+        print(f'Waiting for database {host}:{port}...')
+        time.sleep(1)
+"
+
 echo "--> Applying database migrations..."
 python manage.py makemigrations
 python manage.py migrate

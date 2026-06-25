@@ -59,24 +59,25 @@ def get_image_embedding(image_path_or_pil):
     # Flatten: [1, 2048, 1, 1] -> [2048]
     return embedding.squeeze().numpy()
 
-def detect_objects(image_path):
+def detect_objects(image_path, classes=None):
     """
-    Uses YOLOv8 to detect 'bottle' (class 39).
+    Uses YOLOv8 to detect target classes (default: None for all classes).
     Returns list of dicts: {'box': [x1, y1, x2, y2], 'crop': PIL_Image}
     """
     model = get_yolo_model()
     img = Image.open(image_path)
     
-    # Run inference for all classes, not just bottles
+    # Run inference for specified classes only to avoid false candidates
     # Using a lower confidence threshold to ensure we pick up candidates
-    results = model(img, conf=0.25, verbose=False)
+    results = model(img, conf=0.25, classes=classes, verbose=False)
     
     detections = []
     
     for r in results:
         boxes = r.boxes
         for box in boxes:
-            x1, y1, x2, y2 = box.xyxy[0].tolist()
+            # Cast coordinates to integer to avoid pixel index issues
+            x1, y1, x2, y2 = map(int, box.xyxy[0].tolist())
             # Crop the object
             crop = img.crop((x1, y1, x2, y2))
             detections.append({
@@ -87,4 +88,8 @@ def detect_objects(image_path):
     return detections
 
 def cosine_similarity(vec1, vec2):
-    return np.dot(vec1, vec2) / (np.linalg.norm(vec1) * np.linalg.norm(vec2))
+    norm1 = np.linalg.norm(vec1)
+    norm2 = np.linalg.norm(vec2)
+    if norm1 == 0.0 or norm2 == 0.0:
+        return 0.0
+    return np.dot(vec1, vec2) / (norm1 * norm2)

@@ -3,19 +3,19 @@
 {% block content %}
 <div class="row mb-4 align-items-center">
     <div class="col-md-12">
-        <h2 style="font-family: 'Orbitron', sans-serif;">Current Stock Levels</h2>
+        <h2 class="mb-1">Current Stock Levels</h2>
         <p class="text-muted">Read-only view for floor staff.</p>
     </div>
 </div>
 
 <!-- Search Bar -->
 <div class="mb-4">
-    <input type="text" id="searchInput" class="form-control p-3" placeholder="🔍 Search stock...">
+    <input type="text" id="searchInput" class="mc-input mb-0" placeholder="Search stock...">
 </div>
 
-<div class="card p-3">
+<div class="mc-panel p-0" style="overflow: hidden;">
     <div class="table-responsive">
-        <table class="table align-middle" id="inventoryTable">
+        <table class="mc-table" id="inventoryTable">
             <thead>
                 <tr>
                     <th>Image</th>
@@ -32,16 +32,16 @@
                         <img src="{{ product.reference_image.url }}" alt="{{ product.name }}"
                             style="height: 60px; width: 60px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border-color);">
                         {% else %}
-                        <span class="text-muted">No IMG</span>
+                        <span class="text-muted">No Image</span>
                         {% endif %}
                     </td>
                     <td class="fw-bold">{{ product.name }}</td>
                     <td>
-                        {% if product.backroom_stock <= product.shelf_threshold %} <span class="stock-low">⚠️ Low ({{
-                            product.backroom_stock }})</span>
-                            {% else %}
-                            <span class="stock-good">✅ Good ({{ product.backroom_stock }})</span>
-                            {% endif %}
+                        {% if product.backroom_stock <= product.shelf_threshold %}
+                        <span class="stock-low">Low ({{ product.backroom_stock }})</span>
+                        {% else %}
+                        <span class="stock-good">Good ({{ product.backroom_stock }})</span>
+                        {% endif %}
                     </td>
                     <td>{{ product.shelf_threshold }}</td>
                 </tr>

@@ -28,7 +28,6 @@ services:
       - DJANGO_SUPERUSER_USERNAME=admin
       - DJANGO_SUPERUSER_EMAIL=admin@example.com
       - DJANGO_SUPERUSER_PASSWORD=admin
-    # Connect to the custom network
     networks:
       - retail_network
 
@@ -45,6 +44,7 @@ services:
     ports:
       - "5432:5432"
     volumes:
+      # THIS LINE SAVES YOUR DATA
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U user -d retail_db"]
@@ -52,7 +52,6 @@ services:
       timeout: 5s
       retries: 5
     restart: unless-stopped
-    # Connect to the custom network
     networks:
       - retail_network
 
@@ -61,7 +60,7 @@ services:
 # ---------------------------------------------------------------------------
 networks:
   retail_network:
-    name: retail_project  # Explicit name you requested
+    name: retail_project
     driver: bridge
 
 # ---------------------------------------------------------------------------

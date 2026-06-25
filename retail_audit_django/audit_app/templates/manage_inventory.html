@@ -2,25 +2,35 @@
 
 {% block content %}
 <div class="mc-form-container">
-    <div class="mc-form-panel">
-        <h2 style="color: #3f3f3f; text-shadow: none;">ADD NEW ITEM</h2>
+    <div class="mc-form-panel p-4">
+        <h2 style="font-weight: 700; color: var(--text-color); margin-bottom: 24px; border-bottom: 2px solid var(--border-color); padding-bottom: 10px;">Register New Product</h2>
         <form method="post" enctype="multipart/form-data">
             {% csrf_token %}
 
-            <label class="mc-label">ITEM NAME</label>
-            <input type="text" name="name" class="mc-input" required>
+            <div class="mb-3">
+                <label class="mc-label">Product Name</label>
+                <input type="text" name="name" class="mc-input" placeholder="e.g. Coca-Cola 330ml Can" required>
+            </div>
 
-            <label class="mc-label">SHELF THRESHOLD</label>
-            <input type="number" name="threshold" value="5" class="mc-input" required>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label class="mc-label">Shelf Alert Threshold</label>
+                    <input type="number" name="threshold" value="5" class="mc-input" required>
+                </div>
+                <div class="col-6 mb-3">
+                    <label class="mc-label">Backroom Stock Count</label>
+                    <input type="number" name="stock" value="10" class="mc-input" required>
+                </div>
+            </div>
 
-            <label class="mc-label">BACKROOM STOCK</label>
-            <input type="number" name="stock" value="10" class="mc-input" required>
+            <div class="mb-4">
+                <label class="mc-label">Reference Image (Used for AI matching)</label>
+                <input type="file" name="image" accept="image/*" class="form-control" style="border-radius: 8px; padding: 10px; border: 1px solid var(--border-color);" required>
+            </div>
 
-            <label class="mc-label">REFERENCE IMAGE</label>
-            <input type="file" name="image" accept="image/*" class="mc-input" required>
-
-            <div class="mt-4">
-                <button type="submit" class="mc-button">CRAFT ITEM</button>
+            <div class="d-flex gap-3 mt-4">
+                <a href="{% url 'product_list' %}" class="btn btn-secondary flex-fill py-2">Cancel</a>
+                <button type="submit" class="btn btn-primary flex-fill py-2" style="font-weight: 600;">Register Product</button>
             </div>
         </form>
     </div>

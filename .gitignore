@@ -23,6 +23,18 @@ db.sqlite3
 instance/
 
 # =========================
+# AI / Model Weights
+# =========================
+yolov8n.pt
+*.pt
+
+# =========================
+# Media / Uploads
+# =========================
+retail_audit_django/media/
+media/
+
+# =========================
 # Jupyter
 # =========================
 .ipynb_checkpoints/
