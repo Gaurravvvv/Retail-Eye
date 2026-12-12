@@ -72,6 +72,10 @@ A root `run.bat` helper script is provided to manage the environment:
    * Start the Django web server locally in a new console window.
    * Launch your default web browser to http://localhost:8000.
 
+#### 🔑 Default Login Credentials
+* **Username**: `admin`
+* **Password**: `admin`
+
 ---
 
 ## 🕹️ Control Menu (`run.bat` Options)

@@ -4,6 +4,10 @@ cls
 echo =====================================================================
 echo                🛒 RETAIL-EYE AUDITING SYSTEM CONTROL MENU
 echo =====================================================================
+echo  🔑 Default Login Credentials:
+echo     Username: admin
+echo     Password: admin
+echo =====================================================================
 echo [1] Start Application (Local server + Docker database)
 echo [2] Stop Database Container (Docker down)
 echo [3] Run Database Migrations (Local)
@@ -33,6 +37,12 @@ if "%choice%"=="1" (
     echo --^> Opening application in default browser...
     start http://localhost:8000
     echo --^> Application is running at http://localhost:8000
+    echo.
+    echo =====================================================================
+    echo  🔑 Login Credentials:
+    echo     Username: admin
+    echo     Password: admin
+    echo =====================================================================
     echo.
     pause
     goto menu

@@ -1,0 +1,22 @@
+What it is:
+Retail-Eye is an intelligent B2B SaaS shelf auditing system designed for real-time inventory management. It automates the process of scanning retail shelves to identify products and check stock levels by utilizing advanced computer vision and deep learning techniques. 
+
+How it works:
+1. Shelf Image Capture: A user uploads or captures an image of a retail shelf.
+2. Object Detection: A YOLOv8 AI model analyzes the image to locate all potential product candidates, drawing bounding boxes around them (it is class-agnostic, meaning it detects items without needing to know exactly what they are beforehand).
+3. Feature Extraction: Each detected object is cropped and passed through a ResNet50 deep learning model. This extracts a unique "visual fingerprint" for the item—a 2048-dimensional feature vector based on textures, colors, shapes, and logos.
+4. Database Matching: This feature vector is queried against a PostgreSQL database containing known product vectors. The system uses a native similarity search (Cosine Distance via the PGVector extension) to find the closest match.
+5. Result Rendering: If a match exceeds a confidence threshold (0.5), the product is identified. The system then returns an annotated image with bounding boxes and updates the inventory counts accordingly.
+
+Technologies Used:
+- Backend Framework: Django 4.2+ (Python 3.13+)
+- Database: PostgreSQL 16 with PGVector extension (running in Docker)
+- Object Detection: YOLOv8 Nano (Ultralytics)
+- Feature Extraction: ResNet50 (PyTorch)
+- Design & Styling: Bootstrap 5.3 + Custom Vanilla CSS Variables
+
+Why:
+- Why YOLOv8 for Object Detection? It provides extremely fast and accurate bounding box detection. By using it in a class-agnostic way, the system can locate any object on a shelf without requiring retraining every time a new product is added to the inventory.
+- Why ResNet50 for Feature Extraction? It excels at capturing deep visual characteristics. This makes the system resilient to real-world store conditions like lighting changes, shadows, and slight camera angles, ensuring accurate product matching.
+- Why PostgreSQL with PGVector? Performing vector similarity searches directly inside the database is highly performant. It eliminates the need to load massive amounts of data into Python memory, ensuring the application remains fast and scalable for enterprise use.
+- Why Django and Bootstrap? Django provides a robust, secure, and scalable backend framework, while Bootstrap allows for building a clean, responsive, and professional B2B SaaS user interface quickly.
